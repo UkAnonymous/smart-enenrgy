@@ -1,0 +1,58 @@
+<%- include('partials/head', { title: 'Analytics' }) %>
+<div class="pagehead"><h1>📈 Energy history &amp; cost</h1>
+  <div class="sub">Historical energy consumption of each load and the estimated electricity cost (<%= cfg.currency %><%= cfg.tariff %> per kWh).</div></div>
+
+<div class="tabs2">
+  <% Object.keys(ranges).forEach(k => { %>
+    <a href="/analytics?range=<%= k %>" class="<%= range === k ? 'active' : '' %>"><%= ranges[k] %></a>
+  <% }) %>
+</div>
+
+<div class="grid">
+  <div class="card"><div class="label">Total energy</div><div class="big sm"><%= data.totals.total.toFixed(3) %><small>kWh</small></div></div>
+  <div class="card"><div class="label">Estimated cost</div><div class="big sm"><%= cfg.currency %><%= data.totals.cost.toFixed(2) %></div></div>
+  <div class="card"><div class="label">Load 1</div><div class="big sm" style="color:#4ade80"><%= data.totals.e1.toFixed(3) %><small>kWh</small></div><div class="meta"><%= cfg.currency %><%= (data.totals.e1 * cfg.tariff).toFixed(2) %></div></div>
+  <div class="card"><div class="label">Load 2</div><div class="big sm" style="color:#2dd4bf"><%= data.totals.e2.toFixed(3) %><small>kWh</small></div><div class="meta"><%= cfg.currency %><%= (data.totals.e2 * cfg.tariff).toFixed(2) %></div></div>
+</div>
+
+<div class="card chartcard">
+  <div class="label">Energy per <%= range === 'today' ? 'hour' : 'day' %> (kWh)</div>
+  <div class="chartbox"><canvas id="energyChart" data-energy="<%= JSON.stringify({ labels: data.labels, e1: data.e1, e2: data.e2 }) %>"></canvas></div>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <div class="label" style="margin:0">Details</div>
+    <a class="btn" href="/analytics/download?range=<%= range %>">⬇ Download CSV</a>
+  </div>
+  <div class="tablewrap">
+    <table style="min-width:620px">
+      <thead><tr><th>Period</th><th>Load 1 (kWh)</th><th>Load 2 (kWh)</th><th>Total (kWh)</th><th>Cost (<%= cfg.currency %>)</th></tr></thead>
+      <tbody>
+        <% data.rows.forEach(r => { %>
+          <tr><td><%= r.label %></td><td><%= r.e1.toFixed(5) %></td><td><%= r.e2.toFixed(5) %></td><td><%= r.total.toFixed(5) %></td><td><%= r.cost.toFixed(2) %></td></tr>
+        <% }) %>
+        <tr class="totalrow"><td>TOTAL</td><td><%= data.totals.e1.toFixed(5) %></td><td><%= data.totals.e2.toFixed(5) %></td><td><%= data.totals.total.toFixed(5) %></td><td><%= data.totals.cost.toFixed(2) %></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="hint left" style="margin-top:12px">Energy is counted while the server is running and the Arduino is connected.</div>
+</div>
+
+<script>
+  window.addEventListener('load', function () {
+    var d = JSON.parse(document.getElementById('energyChart').getAttribute('data-energy'));
+    if (!window.Chart) return;
+    new Chart(document.getElementById('energyChart'), {
+      type: 'bar',
+      data: { labels: d.labels, datasets: [
+        { label: 'Load 1 (kWh)', data: d.e1, backgroundColor: '#4ade80', borderRadius: 4 },
+        { label: 'Load 2 (kWh)', data: d.e2, backgroundColor: '#2dd4bf', borderRadius: 4 } ] },
+      options: { responsive: true, maintainAspectRatio: false,
+        scales: { x: { stacked: true, ticks: { color: '#8b97b1' }, grid: { display: false } },
+                  y: { stacked: true, ticks: { color: '#8b97b1' }, grid: { color: 'rgba(255,255,255,.06)' } } },
+        plugins: { legend: { labels: { color: '#e8edf7' } } } }
+    });
+  });
+</script>
+<%- include('partials/foot') %>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | Smart Energy</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="/dashboard"><span class="logo">⚡</span><span>Smart<b>Energy</b></span></a>
+    <nav>
+      <% const pages = [['dashboard', 'Dashboard', '📊']]
+           .concat(Object.keys(metrics).map(k => [k, metrics[k].label, metrics[k].icon]))
+           const owner = typeof isAdmin !== 'undefined' && isAdmin;
+         pages.push(['analytics', 'Analytics', '📈'], ['events', 'Events', '🚨']);
+         if (owner) pages.push(['notifications', 'Notifications', '🔔']);   // stand-ins cannot set up reports
+         pages.push(['history', 'History', '🕘']);
+         if (owner) pages.push(['settings', 'Settings', '⚙️']);
+         if (typeof canManageUsers !== 'undefined' && canManageUsers) pages.push(['users', 'Stand-ins', '👥']); %>
+      <% pages.forEach(([k, l, i]) => { %>
+        <a href="/<%= k %>" class="<%= active === k ? 'active' : '' %>"><span class="ico"><%= i %></span><%= l %><% if (k === 'events') { %><span class="navbadge" id="alertBadge" hidden>0</span><% } %></a>
+      <% }) %>
+    </nav>
+    <div class="usercard">
+      <div class="avatar"><%= user.name.charAt(0).toUpperCase() %></div>
+      <div class="uinfo"><div class="uname"><%= user.name %></div><div class="umail"><%= user.email %> &middot; <%= typeof role !== 'undefined' && role === 'delegate' ? 'stand-in' : role %></div></div>
+      <form method="post" action="/logout"><button class="iconbtn" title="Sign out" type="submit">⎋</button></form>
+    </div>
+  </aside>
+  <div class="content">
+    <header class="topbar">
+      <div class="crumb"><%= title %><% if (typeof workspaceLabel !== 'undefined' && workspaceLabel) { %><span class="workspacetag">Viewing <%= workspaceLabel %></span><% } %></div>
+      <div class="topright">
+        <% if (typeof controlLoads !== 'undefined' && controlLoads.length === 2) { %><button class="killbtn" data-ctl data-load="all" data-action="off" title="Turn the whole system off">⏻ All OFF</button><% } %>
+        <div class="pill" id="status"><span class="dot wait"></span>Connecting...</div>
+      </div>
+    </header>
+    <main>

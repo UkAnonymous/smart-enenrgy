@@ -1,0 +1,66 @@
+<%- include('partials/head', { title: 'Load' }) %>
+<% const can = typeof controlLoads !== 'undefined' ? controlLoads : []; %>
+<% const prioName = { 1: 'High', 2: 'Medium', 3: 'Low' }; %>
+<div class="pagehead"><h1>💡 Load</h1><div class="sub">Live bulb status. Tap a bulb for its details.</div></div>
+
+<% if (can.length) { %>
+  <div class="card ctlbar">
+    <div>
+      <div class="label">Remote control</div>
+      <div class="sub">Switch loads off from anywhere. A load only runs when its physical switch is ON, so remote can turn things off, never force them on.</div>
+    </div>
+    <% if (can.length === 2) { %>
+    <div class="ctlbtns">
+      <button class="btn danger" data-ctl data-load="all" data-action="off">⏻ Turn the whole system OFF</button>
+      <button class="btn ghostbtn" data-ctl data-load="all" data-action="allow">Allow all</button>
+    </div>
+    <% } %>
+  </div>
+<% } else { %>
+  <div class="notice bad">You are not authorised to switch loads from the website. Ask the system owner.</div>
+<% } %>
+
+<div class="grid">
+  <% [1, 2].forEach(n => { const st = latest ? latest['status' + n] : 'OFF'; %>
+    <div class="card bulbcard <%= st === 'ON' ? 'lit' : '' %>">
+      <div class="label">Load <%= n %> &middot; Bulb <%= n %></div>
+      <%- include('partials/bulb', { field: 'status' + n, status: st, size: 'big' }) %>
+      <div class="center"><span class="badge <%= badge(st) %>" data-text="status<%= n %>"><%= String(st).replace('_', ' ') %></span></div>
+      <div class="center prio">Priority: <b><%= prioName[cfg.manager['priority' + n]] %></b><%= cfg.manager.enabled ? ' · load management ON' : '' %></div>
+      <% if (can.includes(n)) { %>
+        <div class="ctlrow">
+          <button class="btn small danger" data-ctl data-load="<%= n %>" data-action="off">Turn OFF</button>
+          <button class="btn small ghostbtn" data-ctl data-load="<%= n %>" data-action="allow">Allow</button>
+        </div>
+      <% } %>
+      <div class="hint">Tap the bulb for details</div>
+      <div class="details">
+        <div class="drow"><span>Current</span><b><span data-live="current<%= n %>" data-dec="3"><%= latest ? Number(latest['current' + n]).toFixed(3) : '--' %></span> A</b></div>
+        <div class="drow"><span>Power (apparent)</span><b><span data-live="power<%= n %>" data-dec="2"><%= latest ? Number(latest['power' + n]).toFixed(2) : '--' %></span> VA</b></div>
+        <div class="drow"><span>Energy</span><b><span data-live="energy<%= n %>" data-dec="6"><%= latest ? Number(latest['energy' + n]).toFixed(6) : '--' %></span> kWh</b></div>
+      </div>
+    </div>
+  <% }) %>
+
+  <div class="card alarmcard <%= latest && latest.alarm !== 'NORMAL' ? 'alert' : '' %>">
+    <div class="label">Alarm</div>
+    <div class="alarmico">🛡️</div>
+    <div class="center"><span class="badge <%= latest ? badge(latest.alarm) : 'off' %>" data-text="alarm"><%= latest ? latest.alarm : '--' %></span></div>
+    <div class="hint">Turns red and pulses when the Arduino reports an alarm</div>
+  </div>
+</div>
+
+<% if (can.length) { %>
+  <div class="card">
+    <div class="label">Recent remote actions</div>
+    <% if (!logs.length) { %><div class="sub">Nothing yet.</div><% } %>
+    <% logs.forEach(l => { %>
+      <div class="row">
+        <span class="rname"><%= new Date(l.createdAt).toLocaleString() %> &middot; <%= l.userName %></span>
+        <span><%= l.action === 'off' ? 'Turned OFF' : 'Allowed' %> <%= l.load === 'all' ? 'everything' : 'Load ' + l.load %>
+          <small class="rname"><%= l.confirmed ? '✓ confirmed' : '… not confirmed' %></small></span>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+<%- include('partials/foot') %>

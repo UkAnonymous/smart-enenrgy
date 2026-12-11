@@ -1,0 +1,56 @@
+<%- include('partials/head', { title: 'Settings' }) %>
+<div class="pagehead"><h1>⚙️ Settings</h1>
+  <div class="sub">Electricity price, alert limits and priority-based load management. Only the system owner can change these.</div></div>
+
+<% if (ok) { %><div class="notice ok"><%= ok %></div><% } %>
+<% if (err) { %><div class="notice bad"><%= err %></div><% } %>
+
+<% if (limits && limits.device) { %>
+  <% if (!limits.connected) { %>
+    <div class="notice bad">Arduino not connected. Its buzzer limits will be sent as soon as it is plugged in.</div>
+  <% } else if (limits.synced) { %>
+    <div class="notice ok">Arduino buzzer limits match these settings (over <%= limits.wanted.VH %> V, under <%= limits.wanted.VL %> V, overcurrent <%= limits.wanted.OC %> A).</div>
+  <% } else { %>
+    <div class="notice bad">Sending the limits to the Arduino...
+      <div class="hint left">
+        Wanted: VH=<%= limits.wanted.VH %> VL=<%= limits.wanted.VL %> VM=<%= limits.wanted.VM %> OC=<%= limits.wanted.OC %><br>
+        <% if (limits.reported) { %>
+          Arduino has: VH=<%= limits.reported.VH %> VL=<%= limits.reported.VL %> VM=<%= limits.reported.VM %> OC=<%= limits.reported.OC %>
+        <% } else { %>
+          The Arduino has not sent a "Limits:" line, so it is running an old sketch or has not finished starting.
+        <% } %><br>
+        Last Arduino reply: <%= limits.reply || 'none' %>
+      </div>
+    </div>
+  <% } %>
+<% } %>
+
+<form method="post" action="/settings" class="nform">
+  <div class="grid two">
+    <% sections.forEach(sec => { %>
+      <div class="card">
+        <div class="label"><%= sec.title %></div>
+        <% sec.fields.forEach(f => { const v = values[f.name]; %>
+          <% if (f.type === 'checkbox') { %>
+            <label class="check"><input type="checkbox" name="<%= f.name %>" <%= v ? 'checked' : '' %>> <%= f.label %></label>
+          <% } else if (f.type === 'priority') { %>
+            <label><%= f.label %>
+              <select name="<%= f.name %>">
+                <option value="1" <%= Number(v) === 1 ? 'selected' : '' %>>1 - High (switched off last)</option>
+                <option value="2" <%= Number(v) === 2 ? 'selected' : '' %>>2 - Medium</option>
+                <option value="3" <%= Number(v) === 3 ? 'selected' : '' %>>3 - Low (switched off first)</option>
+              </select>
+            </label>
+          <% } else { %>
+            <label><%= f.label %>
+              <input type="<%= f.type %>" name="<%= f.name %>" value="<%= v %>" <%- f.step ? 'step="' + f.step + '"' : '' %> required>
+            </label>
+          <% } %>
+          <% if (f.hint) { %><div class="hint left"><%= f.hint %></div><% } %>
+        <% }) %>
+      </div>
+    <% }) %>
+  </div>
+  <button class="btn" type="submit" style="margin-top:6px">Save settings</button>
+</form>
+<%- include('partials/foot') %>

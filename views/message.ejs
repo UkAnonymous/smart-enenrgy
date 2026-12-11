@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | Smart Energy</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="authpage">
+  <div class="msgwrap">
+    <div class="formcard center">
+      <div class="brand" style="justify-content:center"><span class="logo">⚡</span><span>Smart<b>Energy</b></span></div>
+      <h1 style="margin-top:22px"><%= title %></h1>
+      <p class="sub"><%= text %></p>
+      <% if (action) { %>
+        <form method="post" action="<%= action %>"><button class="btn block" type="submit"><%= button %></button></form>
+      <% } %>
+    </div>
+  </div>
+</body>
+</html>

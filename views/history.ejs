@@ -1,0 +1,38 @@
+<%- include('partials/head', { title: 'History' }) %>
+<div class="pagehead"><h1>🕘 History</h1>
+  <div class="sub"><% if (since) { %>Readings stored since <b><%= new Date(since).toLocaleString() %></b> &middot; <% } %><%= total %> stored</div></div>
+
+<div class="card">
+  <div class="toolbar">
+    <form method="get" action="/history">
+      <label class="sub">Rows:
+        <select name="limit" onchange="this.form.submit()">
+          <% [50,100,500,1000].forEach(n => { %>
+            <option value="<%= n %>" <%= n === limit ? 'selected' : '' %>><%= n %></option>
+          <% }) %>
+        </select>
+      </label>
+    </form>
+    <a class="btn" href="/history/download">⬇ Download CSV</a>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>Time</th><% fields.forEach(f => { %><th><%= f.label %></th><% }) %></tr>
+      </thead>
+      <tbody>
+        <% if (!rows.length) { %><tr><td colspan="<%= fields.length + 1 %>">No readings stored yet. Keep the Arduino connected, new rows appear every few seconds.</td></tr><% } %>
+        <% rows.forEach(r => { %>
+          <tr>
+            <td><%= new Date(r.createdAt).toLocaleString() %></td>
+            <% fields.forEach(f => { %>
+              <td><% if (f.dec !== undefined) { %><%= Number(r[f.key]).toFixed(f.dec) %><% } else { %><span class="badge sm <%= badge(r[f.key]) %>"><%= String(r[f.key]).replace('_', ' ') %></span><% } %></td>
+            <% }) %>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('partials/foot') %>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Access request | Smart Energy</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="authpage">
+  <div class="msgwrap">
+    <div class="formcard">
+      <div class="brand" style="justify-content:center"><span class="logo">⚡</span><span>Smart<b>Energy</b></span></div>
+      <h1 style="margin-top:22px;text-align:center">Access request</h1>
+      <p class="sub" style="text-align:center"><b><%= r.user.name %></b> (<%= r.user.email %>) asks to see <b>your admin dashboard</b>: live data, history, alerts and energy use.</p>
+      <form method="post" action="/access/<%= token %>">
+        <label>How long should the access last?
+          <select name="hours">
+            <% durations.forEach(d => { %><option value="<%= d.hours %>"><%= d.label %></option><% }) %>
+          </select>
+        </label>
+        <div class="sub" style="margin-bottom:6px">May this person also switch loads OFF?</div>
+        <div class="checks">
+          <label><input type="checkbox" name="l1"> Load 1</label>
+          <label><input type="checkbox" name="l2"> Load 2</label>
+        </div>
+        <div class="decide">
+          <button class="btn good" type="submit" name="decision" value="approve" <%= choice === 'approve' ? 'autofocus' : '' %>>Approve</button>
+          <button class="btn bad" type="submit" name="decision" value="deny" <%= choice === 'deny' ? 'autofocus' : '' %>>Deny</button>
+        </div>
+      </form>
+      <p class="hint">Don't know this person? Press Deny. Nothing is shared unless you approve.</p>
+    </div>
+  </div>
+</body>
+</html>

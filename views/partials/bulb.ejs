@@ -1,0 +1,17 @@
+<div class="bulb <%= status === 'ON' ? 'on' : 'off' %> <%= size %>" data-bulb="<%= field %>">
+  <div class="swing">
+    <svg viewBox="-20 -60 140 190" xmlns="http://www.w3.org/2000/svg">
+      <path class="cord" d="M50 -60 V10"/>
+      <g class="rays">
+        <path d="M50 -2 V-12"/><path d="M16 12 L8 4"/><path d="M84 12 L92 4"/>
+        <path d="M2 42 H-9"/><path d="M98 42 H109"/>
+      </g>
+      <path class="glass" d="M50 10 C25 10 12 30 12 52 C12 70 24 78 30 92 L70 92 C76 78 88 70 88 52 C88 30 75 10 50 10 Z"/>
+      <path class="filament" d="M40 92 L42 62 L50 72 L58 62 L60 92" fill="none"/>
+      <rect class="base" x="32" y="92" width="36" height="8" rx="2"/>
+      <rect class="base" x="34" y="102" width="32" height="8" rx="2"/>
+      <rect class="base" x="40" y="112" width="20" height="8" rx="4"/>
+    </svg>
+    <div class="cone"></div>
+  </div>
+</div>

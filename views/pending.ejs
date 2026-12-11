@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Waiting for approval | Smart Energy</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <% if (state === 'pending') { %><meta http-equiv="refresh" content="20"><% } %>
+</head>
+<body class="authpage">
+  <div class="msgwrap">
+    <div class="formcard center">
+      <div class="brand" style="justify-content:center"><span class="logo">⚡</span><span>Smart<b>Energy</b></span></div>
+
+      <% if (state === 'pending') { %>
+        <h1 style="margin-top:22px">Waiting for the admin</h1>
+        <p class="sub">We e-mailed <b><%= last.admin ? last.admin.email : 'the admin' %></b> with Approve / Deny buttons. This page checks again every 20 seconds, and you will go straight in once the admin approves.</p>
+      <% } else if (state === 'denied') { %>
+        <h1 style="margin-top:22px">Request denied</h1>
+        <p class="sub">The admin did not approve access. You can ask again or try another admin below.</p>
+      <% } else if (state === 'revoked') { %>
+        <h1 style="margin-top:22px">Access removed</h1>
+        <p class="sub">The admin has removed your access. You can send a new request below.</p>
+      <% } else if (state === 'ended') { %>
+        <h1 style="margin-top:22px">Access has ended</h1>
+        <p class="sub">The time the admin allowed is over. Send a new request below.</p>
+      <% } else { %>
+        <h1 style="margin-top:22px">No access yet</h1>
+        <p class="sub">Ask an admin to let you see their dashboard.</p>
+      <% } %>
+
+      <% if (ok) { %><div class="notice ok" style="margin-top:14px"><%= ok %></div><% } %>
+      <% if (err) { %><div class="error"><%= err %></div><% } %>
+
+      <% if (state === 'pending') { %>
+        <% if (canResend) { %>
+          <form method="post" action="/pending/resend"><button class="btn block" type="submit">Send the e-mail again</button></form>
+        <% } %>
+      <% } else { %>
+        <form method="post" action="/pending/request" style="text-align:left">
+          <label>Admin's email
+            <input type="email" name="adminEmail" value="<%= adminEmail %>" placeholder="admin@example.com" required>
+          </label>
+          <button class="btn block" type="submit">Send request</button>
+        </form>
+      <% } %>
+      <form method="post" action="/logout"><button class="btn block" type="submit" style="background:transparent;color:var(--muted);box-shadow:none;border:1px solid var(--line)">Sign out</button></form>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= mode === 'signup' ? 'Sign up' : 'Sign in' %> | Smart Energy</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="authpage">
+<div class="auth">
+  <section class="hero">
+    <div class="brand"><span class="logo">⚡</span><span>Smart<b>Energy</b></span></div>
+    <div class="herobulb"><%- include('partials/bulb', { field: '', status: 'ON', size: 'hero' }) %></div>
+    <h2>Monitor your energy,<br>live from your Arduino.</h2>
+    <ul class="points">
+      <li>📈 Real-time voltage, current, power and energy</li>
+      <li>💡 Live bulb status for every load</li>
+      <li>🔒 Private workspaces: nobody sees another account's data</li>
+      <li>🕘 Your own history, saved and waiting when you sign in</li>
+    </ul>
+  </section>
+
+  <section class="formside">
+    <div class="formcard">
+      <% const isSignup = mode === 'signup';
+         const roles = isSignup
+           ? [['admin', 'Admin'], ['user', 'User'], ['delegate', 'Stand-in']]
+           : [['admin', 'Admin'], ['user', 'User']];
+         const info = {
+           admin: isSignup ? 'Create an admin account. You get your own private dashboard and history.' : 'Sign in to your admin dashboard with all your past data.',
+           user: isSignup ? 'Create a user account. You get a brand-new dashboard with its own live data.' : 'Sign in to your own dashboard. Stand-ins sign in here too.',
+           delegate: 'The admin is away? Ask for access to their dashboard. The admin gets an email with Approve / Deny buttons.'
+         }; %>
+      <div class="roles r<%= roles.length %>">
+        <% roles.forEach(([k, l]) => { %>
+          <a href="/<%= mode %>?role=<%= k %>" class="<%= role === k ? 'active' : '' %>"><%= l %></a>
+        <% }) %>
+      </div>
+      <div class="tabs">
+        <a href="/login?role=<%= role === 'delegate' ? 'user' : role %>" class="<%= mode === 'login' ? 'active' : '' %>">Sign in</a>
+        <a href="/signup?role=<%= role %>" class="<%= mode === 'signup' ? 'active' : '' %>">Sign up</a>
+      </div>
+      <h1><%= isSignup ? (role === 'delegate' ? 'Request admin access' : 'Create your ' + role + ' account') : 'Welcome back' %></h1>
+      <p class="sub"><%= info[role] %></p>
+
+      <% if (error) { %><div class="error"><%= error %></div><% } %>
+
+      <form method="post" action="/<%= mode %>" autocomplete="on">
+        <input type="hidden" name="role" value="<%= role %>">
+        <% if (isSignup) { %>
+          <label>Full name
+            <input type="text" name="name" value="<%= form.name || '' %>" placeholder="Your name" required autofocus>
+          </label>
+        <% } %>
+        <label><%= role === 'delegate' ? 'Your email' : 'Email' %>
+          <input type="email" name="email" value="<%= form.email || '' %>" placeholder="you@example.com" required <%= isSignup ? '' : 'autofocus' %>>
+        </label>
+        <label>Password
+          <div class="pw">
+            <input type="password" name="password" placeholder="At least 6 characters" required minlength="6">
+            <button type="button" class="eye" data-eye>👁</button>
+          </div>
+        </label>
+        <% if (isSignup) { %>
+          <label>Confirm password
+            <div class="pw">
+              <input type="password" name="confirm" placeholder="Repeat password" required minlength="6">
+            </div>
+          </label>
+        <% } %>
+        <% if (isSignup && role === 'delegate') { %>
+          <label>Admin's email
+            <input type="email" name="adminEmail" value="<%= form.adminEmail || '' %>" placeholder="admin@example.com" required>
+          </label>
+          <div class="roleinfo">We e-mail this admin. You can open their dashboard only after they press <b>Approve</b>.</div>
+        <% } %>
+        <button class="btn block" type="submit"><%= isSignup ? (role === 'delegate' ? 'Send request to admin' : 'Create account') : 'Sign in' %></button>
+      </form>
+
+      <p class="switch">
+        <% if (isSignup) { %>Already have an account? <a href="/login?role=<%= role === 'delegate' ? 'user' : role %>">Sign in</a>
+        <% } else { %>New here? <a href="/signup?role=<%= role %>">Create an account</a><% } %>
+      </p>
+    </div>
+  </section>
+</div>
+<script>
+  document.querySelectorAll('[data-eye]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = b.parentElement.querySelector('input');
+      i.type = i.type === 'password' ? 'text' : 'password';
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<%- include('partials/head', { title: 'Dashboard' }) %>
+<div class="pagehead"><h1>Welcome, <%= user.name.split(' ')[0] %> 👋</h1><div class="sub">Everything from your Arduino, live. Click a card for details.</div></div>
+
+<div class="grid sumgrid">
+  <div class="card">
+    <div class="label">⚡ Energy today</div>
+    <div class="big sm"><span data-sum="todayKwh"><%= summary.today.total.toFixed(4) %></span><small>kWh</small></div>
+    <div class="meta">Load 1 <b data-sum="todayL1"><%= summary.today.e1.toFixed(4) %></b> &middot; Load 2 <b data-sum="todayL2"><%= summary.today.e2.toFixed(4) %></b></div>
+  </div>
+  <div class="card">
+    <div class="label">💰 Estimated cost today</div>
+    <div class="big sm"><small data-sum="currency"><%= cfg.currency %></small><span data-sum="todayCost"><%= summary.today.cost.toFixed(2) %></span></div>
+    <div class="meta">Rate <b><span data-sum="currency"><%= cfg.currency %></span><span data-sum="rate"><%= cfg.tariff %></span></b> per kWh</div>
+  </div>
+  <div class="card">
+    <div class="label">📅 This month</div>
+    <div class="big sm"><span data-sum="monthKwh"><%= summary.month.total.toFixed(3) %></span><small>kWh</small></div>
+    <div class="meta">Cost <b><span data-sum="currency"><%= cfg.currency %></span><span data-sum="monthCost"><%= summary.month.cost.toFixed(2) %></span></b></div>
+  </div>
+  <a href="/events" class="card alertcard">
+    <div class="label">🚨 Active alerts</div>
+    <div id="alertList">
+      <% if (!alerts.length) { %><div class="alertrow ok">✓ All clear</div><% } %>
+      <% alerts.forEach(a => { %><div class="alertrow sev-<%= a.severity %>"><%= a.message %></div><% }) %>
+    </div>
+  </a>
+</div>
+
+<div class="grid">
+  <% Object.keys(metrics).forEach(k => { const m = metrics[k]; %>
+    <% if (m.type === 'status') { %>
+      <a href="/load" class="card hover">
+        <div class="cardtop"><div class="label"><span class="ico"><%= m.icon %></span> <%= m.label %></div><span class="arrow">↗</span></div>
+        <div class="bulbpair">
+          <% [1, 2].forEach(n => { const st = latest ? latest['status' + n] : 'OFF'; %>
+            <div class="bp">
+              <%- include('partials/bulb', { field: 'status' + n, status: st, size: 'small' }) %>
+              <span class="badge sm <%= badge(st) %>" data-text="status<%= n %>"><%= String(st).replace('_', ' ') %></span>
+              <span class="rname">Load <%= n %></span>
+            </div>
+          <% }) %>
+        </div>
+        <div class="row"><span class="rname">Alarm</span><span class="badge sm <%= latest ? badge(latest.alarm) : 'off' %>" data-text="alarm"><%= latest ? latest.alarm : '--' %></span></div>
+      </a>
+    <% } else { %>
+      <a href="/<%= k %>" class="card hover">
+        <div class="cardtop"><div class="label"><span class="ico"><%= m.icon %></span> <%= m.label %></div><span class="arrow">↗</span></div>
+        <% m.series.forEach(s => { %>
+          <div class="row">
+            <span class="rname"><i class="swatch" style="background:<%= s.color %>"></i><%= s.name %></span>
+            <span class="rval" style="color:<%= s.color %>"><span data-live="<%= s.field %>" data-dec="<%= m.dec %>"><%= latest ? Number(latest[s.field]).toFixed(m.dec) : '--' %></span> <small><%= m.unit %></small></span>
+          </div>
+        <% }) %>
+        <div class="spark"><canvas data-metric="<%= k %>" data-mini="1"></canvas></div>
+      </a>
+    <% } %>
+  <% }) %>
+</div>
+<%- include('partials/foot') %>

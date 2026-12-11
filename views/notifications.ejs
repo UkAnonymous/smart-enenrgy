@@ -1,0 +1,80 @@
+<%- include('partials/head', { title: 'Notifications' }) %>
+<div class="pagehead"><h1>🔔 Notifications</h1>
+  <div class="sub">Get your readings by email, SMS or WhatsApp. They start when you connect a recipient and stop when you remove it.</div></div>
+
+<% if (ok) { %><div class="notice ok"><%= ok %></div><% } %>
+<% if (err) { %><div class="notice bad"><%= err %></div><% } %>
+
+<div class="grid two">
+  <div class="card">
+    <div class="label">Connect a recipient</div>
+    <form method="post" action="/notifications" class="nform">
+      <label>Send via
+        <select name="channel" id="channel">
+          <option value="email">✉️ Email (Gmail etc.)</option>
+          <option value="sms">💬 SMS (text message)</option>
+          <option value="whatsapp">🟢 WhatsApp</option>
+        </select>
+      </label>
+      <label>Send to
+        <input type="email" name="target" id="target" placeholder="name@gmail.com" required>
+      </label>
+      <div class="hint left" id="hint"></div>
+      <label>Send a report every
+        <select name="interval">
+          <% intervals.forEach(i => { %><option value="<%= i.value %>" <%= i.value === 60 ? 'selected' : '' %>><%= i.label %></option><% }) %>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" name="alerts" checked> Also send an instant alert when an alarm or trip happens</label>
+      <button class="btn block" type="submit">Connect</button>
+    </form>
+    <div class="hint left">Up to <%= maxPer %> recipients per account. Only add contacts who agree to receive these messages.</div>
+  </div>
+
+  <div class="card">
+    <div class="label">Service status</div>
+    <div class="row"><span class="rname">✉️ Email</span><span class="badge sm <%= avail.email ? 'on' : 'off' %>"><%= avail.email ? 'READY' : 'NOT SET UP' %></span></div>
+    <div class="row"><span class="rname">💬 SMS</span><span class="badge sm <%= avail.sms ? 'on' : 'off' %>"><%= avail.sms ? 'READY' : 'NOT SET UP' %></span></div>
+    <div class="row"><span class="rname">🟢 WhatsApp</span><span class="badge sm <%= avail.whatsapp ? 'on' : 'off' %>"><%= avail.whatsapp ? 'READY' : 'NOT SET UP' %></span></div>
+    <div class="hint left" style="margin-top:12px">"Not set up" means the credentials are missing in <b>.env</b>. See the README, section "Notifications".</div>
+  </div>
+</div>
+
+<div class="label" style="margin:22px 4px 10px">Your recipients (<%= subs.length %>)</div>
+<% if (!subs.length) { %>
+  <div class="card"><div class="sub">No recipients yet. Connect one above to start receiving readings.</div></div>
+<% } %>
+<div class="grid two">
+<% subs.forEach(s => { %>
+  <div class="card subcard">
+    <div class="cardtop">
+      <div>
+        <span class="chip ch-<%= s.channel %>"><%= names[s.channel] %></span>
+        <div class="target"><%= s.target %></div>
+      </div>
+      <div class="subactions">
+        <form method="post" action="/notifications/<%= s._id %>/send"><button class="btn small" type="submit" title="Send a report right now">Send now</button></form>
+        <form method="post" action="/notifications/<%= s._id %>/delete" onsubmit="return confirm('Remove this recipient? No more messages will be sent.')"><button class="btn small danger" type="submit">Remove</button></form>
+      </div>
+    </div>
+    <div class="meta">Connected since <b><%= new Date(s.createdAt).toLocaleString() %></b></div>
+    <div class="meta">Report every <b><%= label(s.intervalMin) %></b> &middot; Instant alerts <b><%= s.alerts ? 'on' : 'off' %></b></div>
+    <div class="meta">Last report: <b><%= s.lastSentAt ? new Date(s.lastSentAt).toLocaleString() : 'not sent yet' %></b></div>
+    <% if (s.lastError) { %><div class="meta errtxt">Last error: <%= s.lastError %></div><% } %>
+  </div>
+<% }) %>
+</div>
+
+<script>
+  (function () {
+    var ch = document.getElementById('channel'), t = document.getElementById('target'), h = document.getElementById('hint');
+    var cfg = {
+      email: { type: 'email', ph: 'name@gmail.com', hint: 'Each report is an email with a summary table and a CSV of all readings in that period.' },
+      sms: { type: 'tel', ph: '+919876543210', hint: 'Use the country code. A 10-digit number is treated as +91. Operators may charge for SMS.' },
+      whatsapp: { type: 'tel', ph: '+919876543210', hint: 'WhatsApp test mode: this number must first send "join <your-code>" to <%= waFrom ? waFrom.replace("whatsapp:", "") : "the Twilio sandbox number" %>. Free-form messages only work within 24 hours of the person last messaging it.' }
+    };
+    function update() { var c = cfg[ch.value]; t.type = c.type; t.placeholder = c.ph; h.textContent = c.hint; }
+    ch.addEventListener('change', update); update();
+  })();
+</script>
+<%- include('partials/foot') %>

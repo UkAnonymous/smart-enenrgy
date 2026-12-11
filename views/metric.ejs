@@ -1,0 +1,30 @@
+<%- include('partials/head', { title: metric.label }) %>
+<div class="pagehead"><h1><%= metric.icon %> <%= metric.label %></h1><div class="sub">Live readings, updated every second</div></div>
+
+<div class="grid">
+  <% metric.series.forEach(s => { const st = s.status && latest ? latest[s.status] : 'OFF'; %>
+    <div class="card <%= s.status && st === 'ON' ? 'lit' : '' %>" style="--c:<%= s.color %>">
+      <div class="cardtop">
+        <div class="label"><%= s.name %></div>
+        <% if (s.status) { %><%- include('partials/bulb', { field: s.status, status: st, size: 'small' }) %><% } %>
+      </div>
+      <div class="big" style="color:<%= s.color %>">
+        <span data-live="<%= s.field %>" data-dec="<%= metric.dec %>"><%= latest ? Number(latest[s.field]).toFixed(metric.dec) : '--' %></span><small><%= metric.unit %></small>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<% if (summary) { %>
+<div class="grid">
+  <div class="card"><div class="label">💰 Cost today &middot; Load 1</div><div class="big sm"><%= cfg.currency %><%= (summary.today.e1 * cfg.tariff).toFixed(2) %></div></div>
+  <div class="card"><div class="label">💰 Cost today &middot; Load 2</div><div class="big sm"><%= cfg.currency %><%= (summary.today.e2 * cfg.tariff).toFixed(2) %></div></div>
+  <div class="card"><div class="label">📅 This month (both loads)</div><div class="big sm"><%= cfg.currency %><%= summary.month.cost.toFixed(2) %></div><div class="meta"><%= summary.month.total.toFixed(3) %> kWh at <%= cfg.currency %><%= cfg.tariff %> per kWh</div></div>
+</div>
+<% } %>
+
+<div class="card chartcard">
+  <div class="label">Live chart</div>
+  <div class="chartbox"><canvas data-metric="<%= key %>"></canvas></div>
+</div>
+<%- include('partials/foot') %>

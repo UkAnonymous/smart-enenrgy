@@ -1,0 +1,59 @@
+<%- include('partials/head', { title: 'Events' }) %>
+<div class="pagehead"><h1>🚨 Events &amp; Alerts</h1>
+  <div class="sub">Abnormal conditions, protection trips, load management and remote actions, all with time stamps.</div></div>
+
+<div class="grid">
+  <div class="card">
+    <div class="label">Active now (<%= activeEvents.length %>)</div>
+    <% if (!activeEvents.length) { %><div class="alertrow ok">✓ All clear</div><% } %>
+    <% activeEvents.forEach(a => { %>
+      <div class="alertrow sev-<%= a.severity %>"><%= a.message %><div class="meta">since <%= new Date(a.startedAt).toLocaleString() %></div></div>
+    <% }) %>
+  </div>
+  <div class="card">
+    <div class="label">All recorded events</div>
+    <div class="row"><span class="rname">🔴 Critical</span><b><%= counts.critical || 0 %></b></div>
+    <div class="row"><span class="rname">🟠 Warning</span><b><%= counts.warning || 0 %></b></div>
+    <div class="row"><span class="rname">🔵 Info (remote actions)</span><b><%= counts.info || 0 %></b></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <form method="get" action="/events" class="filters">
+      <select name="severity" onchange="this.form.submit()">
+        <option value="">All severities</option>
+        <% SEVERITIES.forEach(s => { %><option value="<%= s %>" <%= q.severity === s ? 'selected' : '' %>><%= s %></option><% }) %>
+      </select>
+      <select name="type" onchange="this.form.submit()">
+        <option value="">All types</option>
+        <% Object.keys(TYPES).forEach(t => { %><option value="<%= t %>" <%= q.type === t ? 'selected' : '' %>><%= TYPES[t] %></option><% }) %>
+      </select>
+      <select name="status" onchange="this.form.submit()">
+        <option value="">Active + resolved</option>
+        <option value="active" <%= q.status === 'active' ? 'selected' : '' %>>Active only</option>
+      </select>
+    </form>
+    <a class="btn" href="/events/download?severity=<%= encodeURIComponent(q.severity) %>&type=<%= encodeURIComponent(q.type) %>&status=<%= encodeURIComponent(q.status) %>">⬇ Download CSV</a>
+  </div>
+
+  <div class="tablewrap">
+    <table style="min-width:760px">
+      <thead><tr><th>Started</th><th>Severity</th><th>Type</th><th>Load</th><th>Message</th><th>Status</th></tr></thead>
+      <tbody>
+        <% if (!rows.length) { %><tr><td colspan="6">No events recorded yet.</td></tr><% } %>
+        <% rows.forEach(r => { %>
+          <tr>
+            <td><%= new Date(r.startedAt).toLocaleString() %></td>
+            <td><span class="sevchip sev-<%= r.severity %>"><%= r.severity %></span></td>
+            <td><%= TYPES[r.type] || r.type %></td>
+            <td><%= r.load ? 'Load ' + r.load : 'System' %></td>
+            <td style="white-space:normal"><%= r.message %></td>
+            <td><%= r.statusText %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('partials/foot') %>

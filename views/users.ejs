@@ -1,0 +1,51 @@
+<%- include('partials/head', { title: 'Users' }) %>
+<% const fmt = (d) => new Date(d).toLocaleString(); %>
+<div class="pagehead"><h1>👥 Stand-ins &amp; access</h1>
+  <div class="sub">When you are away, someone can sign up as a stand-in with your email. You approve (e-mail or here), choose for how long, and can remove the access any time. Other accounts never see your data.</div></div>
+
+<% if (ok) { %><div class="notice ok"><%= ok %></div><% } %>
+<% if (err) { %><div class="notice bad"><%= err %></div><% } %>
+
+<div class="card" style="margin-bottom:18px">
+  <div class="label">Waiting for your decision</div>
+  <% if (!pending.length) { %><div class="sub">No pending requests.</div><% } %>
+  <% pending.forEach(r => { const id = String(r._id); %>
+    <div class="reqrow">
+      <div class="reqwho"><b><%= r.user.name %></b><span class="rname"><%= r.user.email %> &middot; asked <%= fmt(r.createdAt) %></span></div>
+      <form class="reqform" method="post" action="/users/<%= id %>/approve">
+        <select name="hours"><% durations.forEach(d => { %><option value="<%= d.hours %>"><%= d.label %></option><% }) %></select>
+        <label><input type="checkbox" name="l1"> Load 1</label>
+        <label><input type="checkbox" name="l2"> Load 2</label>
+        <button class="btn small good" type="submit">Approve</button>
+        <button class="btn small bad" type="submit" formaction="/users/<%= id %>/deny">Deny</button>
+      </form>
+    </div>
+  <% }) %>
+</div>
+
+<div class="card" style="margin-bottom:18px">
+  <div class="label">People who can see your dashboard now</div>
+  <% if (!granted.length) { %><div class="sub">Nobody.</div><% } %>
+  <% granted.forEach(r => { const id = String(r._id); const loads = r.controlLoads || []; %>
+    <div class="reqrow">
+      <div class="reqwho"><b><%= r.user.name %></b><span class="rname"><%= r.user.email %> &middot; <%= r.accessUntil ? 'until ' + fmt(r.accessUntil) : 'until you remove it' %></span></div>
+      <form class="reqform" method="post" action="/users/<%= id %>/loads">
+        <label><input type="checkbox" name="l1" <%= loads.includes(1) ? 'checked' : '' %>> Load 1</label>
+        <label><input type="checkbox" name="l2" <%= loads.includes(2) ? 'checked' : '' %>> Load 2</label>
+        <button class="btn small" type="submit">Save</button>
+        <button class="btn small bad" type="submit" formaction="/users/<%= id %>/revoke" onclick="return confirm('Remove this person\'s access now?')">Remove access</button>
+      </form>
+    </div>
+  <% }) %>
+  <div class="hint left" style="margin-top:12px">Stand-ins can look at everything but cannot change Settings or Notifications. A stand-in needs BOTH loads ticked to use the "All OFF" buttons.</div>
+</div>
+
+<% if (history.length) { %>
+<div class="card">
+  <div class="label">Earlier requests</div>
+  <% history.forEach(r => { %>
+    <div class="row"><span class="rname"><%= r.user.name %> &middot; <%= r.user.email %></span><span><%= r.state %> <small class="rname"><%= fmt(r.decidedAt || r.createdAt) %></small></span></div>
+  <% }) %>
+</div>
+<% } %>
+<%- include('partials/foot') %>
