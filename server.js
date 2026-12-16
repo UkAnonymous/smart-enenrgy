@@ -1,3 +1,4 @@
+
 require('dotenv').config();
 const express = require('express');
 const path = require('path');
@@ -16,7 +17,7 @@ const { attachAdmin, requireAdminPage, requireRealAdminPage } = require('./middl
 process.on('unhandledRejection', (e) => console.error('Unhandled error:', e));
 
 const PORT = process.env.PORT || 3000;
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/smart_arduino';
+const MONGO_URI = process.env.MONGO_URI || 'mongodb+srv://sahilsutar0203_db_user:sahil0203@cluster0.y6uldns.mongodb.net/smart_arduino?retryWrites=true&w=majority';
 
 (async () => {
   try {
